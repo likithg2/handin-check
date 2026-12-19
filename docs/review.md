@@ -15,3 +15,13 @@
 The count is an estimate for whitespace-separated writing. It is unsuitable for languages needing dictionary segmentation. The CLI reads image headers only. The browser checks decoding, but readability, capture authenticity and private information require human review. Image width is a user preference. The app cannot repair portal permissions, verify a deadline or prove a submission.
 
 The review used synthetic examples and a local pair of files kept out of Git. No third-party usability study or independent reviewer was involved.
+
+## SonarQube follow-up
+
+The first GitHub Actions checks passed while a separate SonarQube Cloud gate failed. The nine open findings covered build-time JavaScript parsing, the content policy, asynchronous file operations and the file slot template.
+
+- Replaced VM compilation with Node's syntax-only check. The source page uses local assets. The portable build derives its script and style allowlists from the exact content embedded on each build.
+- Added rejection handling for file selection, name correction, rule changes and sample creation. A failed file read must leave review locked and permit a successful retry.
+- Added a fallback heading and a unique associated label for each cloned picker.
+
+Local verification passed 20 Node tests and 12 browser checks. The tests compare the portable policy to the embedded bytes, exercise a read failure followed by retry, and verify that the file labels belong to distinct inputs. The manual desktop demo reached two passing files and opened the image preview. This covers the tested workflows only.

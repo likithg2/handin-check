@@ -28,7 +28,7 @@ node --test
 node scripts/build.mjs
 ```
 
-Open `dist/Handin-Check.html` offline. Move that file by itself if you want a portable copy. To exercise the compiled UI, run `node scripts/smoke.mjs` and open [the local test page](http://127.0.0.1:4177/test/browser.html). Expect nine passes. The server serves only the test and the compiled HTML for five minutes.
+Open `dist/Handin-Check.html` offline. Move that file by itself if you want a portable copy. To exercise the compiled UI, run `node scripts/smoke.mjs` and open [the local test page](http://127.0.0.1:4177/test/browser.html). Expect twelve passes. The server serves only the test and the compiled HTML for five minutes.
 
 ## Reuse checks from a terminal
 

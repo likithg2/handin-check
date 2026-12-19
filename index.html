@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src blob: data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src blob:; connect-src 'none'; form-action 'none'; base-uri 'none'">
 <title>Handin Check · Submission review</title>
 <link rel="stylesheet" href="style.css">
 </head>
@@ -18,12 +18,14 @@
  <p>Check your report and screenshot before you open the submission form.</p></div>
  <div class="tools"><button id="demo" class="outline">Try sample files</button><button id="edit" class="solid"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h8m4 0h4M4 17h3m4 0h9"/><circle cx="14" cy="7" r="2.4"/><circle cx="9" cy="17" r="2.4"/></svg>Edit rules</button></div></div>
  <div id="notice" role="status" hidden></div>
+ <p id="loadError" role="alert" hidden></p>
  <div class="layout">
  <div id="slots">
  <template id="slot">
   <section class="slot">
-   <div class="slothead"><div class="icon"></div><div class="grow"><h2></h2><p class="rule"></p></div><span class="badge"></span></div>
-   <input class="picker" type="file" hidden>
+   <div class="slothead"><div class="icon"></div><div class="grow"><h2>Submission file</h2><p class="rule"></p></div><span class="badge"></span></div>
+   <label for="slot-file" hidden>Choose submission file</label>
+   <input id="slot-file" class="picker" type="file" hidden>
    <button class="drop"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V3m-5 5 5-5 5 5M4 14v5a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5"/></svg><span><strong>Choose file</strong> or drop it here</span></button>
    <div class="details" hidden><div class="fileline"><div class="grow"><b class="name"></b><p class="stats"></p></div><button class="replace text">Replace</button><button class="remove text">Remove</button></div>
    <div class="results"></div><div class="actions"></div></div>

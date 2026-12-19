@@ -12,7 +12,7 @@ const server = createServer((request,response)=>{
     request.on('end',()=>{
       console.log(message);
       const passes = message.split('\n').filter(line=>line.startsWith('PASS '));
-      process.exitCode = message.endsWith('ALL PASSED') && passes.length===9 ? 0 : 1;
+      process.exitCode = message.endsWith('ALL PASSED') && passes.length===12 ? 0 : 1;
       response.end('Recorded');
       server.close();
     });

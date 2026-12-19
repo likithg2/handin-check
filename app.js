@@ -40,8 +40,14 @@ function clearSlot(kind) {
 function reset() {
   sampleVersion++;
   sample = false;
+  $('loadError').hidden = true;
   Object.keys(slots).forEach(clearSlot);
   render();
+}
+
+function reportLoadError() {
+  $('loadError').textContent = 'Could not complete the file check. Clear the workspace and try again.';
+  $('loadError').hidden = false;
 }
 
 async function load(kind,file) {
@@ -122,7 +128,7 @@ function renderSlot(kind) {
   if (result.rename) {
     action(actions,'Use corrected name', () => {
       const copy = new File([file], result.rename, {type:'text/markdown'});
-      load(kind,copy);
+      load(kind,copy).catch(reportLoadError);
     });
   }
   if (!result.issues.length) {
@@ -169,10 +175,14 @@ for (const kind of Object.keys(names)) {
   if (kind === 'report') icon.textContent = 'MD';
   else icon.innerHTML = '<svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m3 18 5-5 3 3 5-6 5 6"/></svg>';
   const input = root.querySelector('input');
+  input.id = kind + '-file';
+  const label = root.querySelector('label');
+  label.htmlFor = input.id;
+  label.textContent = 'Choose file for ' + names[kind];
   input.accept = kind === 'report' ? '.md' : '.png,.jpg,.jpeg';
   const drop = root.querySelector('.drop');
   const pick = () => { input.value=''; input.click(); };
-  drop.setAttribute('aria-label','Choose file for ' + names[kind]);
+  drop.setAttribute('aria-label',label.textContent);
   drop.onclick = root.querySelector('.replace').onclick = pick;
   root.querySelector('.remove').onclick = () => {
     clearSlot(kind);
@@ -184,7 +194,7 @@ for (const kind of Object.keys(names)) {
     if (!files.length) return;
     if (files.length !== 1) return alert('Choose one file for this field.');
     if (sample) reset();
-    load(kind,files[0]);
+    load(kind,files[0]).catch(reportLoadError);
   };
   input.onchange = () => accept(Array.from(input.files));
   root.ondragover = e => { e.preventDefault(); root.classList.add('drag'); };
@@ -228,7 +238,9 @@ $('rules').onsubmit = event => {
       clearSlot('image');
       renderSlot('image');
     }
-    for (const key of active()) if (slots[key].file) load(key,slots[key].file);
+    for (const key of active()) {
+      if (slots[key].file) load(key,slots[key].file).catch(reportLoadError);
+    }
     render();
   } catch (e) { $('error').textContent = e.message; }
 };
@@ -246,7 +258,7 @@ $('save').onclick = () => {
   download(new Blob([lines.join('\n')],{type:'text/plain'}),'handin-review.txt');
 };
 
-$('demo').onclick = async () => {
+async function loadDemo() {
   if ((slots.report.file || slots.image.file || policy !== Checks.defaults) &&
       !confirm('Load the sample with default rules? This clears the current selection and custom rules. Originals stay on your device.')) return;
   policy = Checks.defaults;
@@ -265,9 +277,10 @@ $('demo').onclick = async () => {
   ctx.fillStyle='white'; ctx.font='bold 44px sans-serif'; ctx.fillText('Sample report',72,102);
   ctx.font='25px sans-serif';
   for (let i=0;i<10;i++) ctx.fillText('A student checks the final draft before sharing it.',72,175+i*45);
-  canvas.toBlob(blob => {
-    if (blob && version === sampleVersion && policy.image && !slots.image.file)
-      load('image',new File([blob],'sample.png',{type:'image/png'}));
-  });
-};
+  const blob = await new Promise(resolve => canvas.toBlob(resolve));
+  if (version !== sampleVersion || !policy.image || slots.image.file) return;
+  if (!blob) throw Error('Could not generate the sample image.');
+  await load('image',new File([blob],'sample.png',{type:'image/png'}));
+}
+$('demo').onclick = () => loadDemo().catch(reportLoadError);
 render();
