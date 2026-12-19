@@ -2,7 +2,7 @@
 
 Catch the wrong report, a missed word limit or a tiny screenshot before handing in an assignment. Everything runs locally. No account, install or upload is needed.
 
-**[Download the runnable ZIP](https://github.com/likithg2/handin-check/archive/refs/tags/v1.0.0.zip)** · [Review notes](docs/review.md) · [Design plan](docs/plan.md)
+**[Download v1.0.1](https://github.com/likithg2/handin-check/archive/refs/tags/v1.0.1.zip)** · [Quality gate](https://sonarcloud.io/dashboard?id=likithg2_handin-check&branch=main) · [Review notes](docs/review.md) · [Design plan](docs/plan.md)
 
 ## Try it in a minute
 
