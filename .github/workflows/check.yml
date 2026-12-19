@@ -1,0 +1,41 @@
+name: Check hand-in tools
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    strategy:
+      fail-fast: false
+      matrix:
+        node: [22, 24]
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: ${{ matrix.node }}
+      - name: Run policy and command-line tests
+        run: node --test --test-reporter=spec
+      - name: Check reproducible packaging
+        run: |
+          node scripts/build.mjs
+          cp dist/Handin-Check.html "$RUNNER_TEMP/first.html"
+          node scripts/build.mjs
+          cmp "$RUNNER_TEMP/first.html" dist/Handin-Check.html
+      - name: Test the compiled browser workflow
+        if: matrix.node == 24
+        run: |
+          node scripts/smoke.mjs &
+          server=$!
+          trap 'kill "$server" || true' EXIT
+          url=http://127.0.0.1:4177/test/browser.html
+          curl -fsS --retry 5 --retry-connrefused "$url" -o /dev/null
+          google-chrome --headless --disable-gpu --virtual-time-budget=15000 --dump-dom "$url" > "$RUNNER_TEMP/results.html"
+          sed -n '/<pre id="log">/,/<\/pre>/p' "$RUNNER_TEMP/results.html"
+          grep -q 'ALL PASSED</pre>' "$RUNNER_TEMP/results.html"
