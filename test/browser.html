@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Handin Check browser tests</title>
+<h1>Release smoke tests</h1>
+<pre id="log">Starting…</pre>
+<iframe title="Check release" src="../dist/Handin-Check.html" width="380" height="600"></iframe>
+<script>
+const frame = document.querySelector('iframe');
+const log = document.querySelector('#log');
+let n = 0;
+const check = (ok,label) => {
+  if (!ok) throw Error(label);
+  log.textContent += '\nPASS ' + ++n + ' · ' + label;
+};
+frame.onload = async () => {
+  try {
+    const win = frame.contentWindow;
+    const doc = frame.contentDocument;
+    const $ = s => doc.querySelector(s);
+    const tick = () => new Promise(resolve=>setTimeout(resolve,20));
+    async function waitFor(predicate) {
+      for(let i=0;i<150;i++){
+        if (predicate()) return;
+        await tick();
+      }
+      throw Error('Timed out waiting for the release');
+    }
+    const choose = file => {
+      const transfer = new DataTransfer();
+      transfer.items.add(file);
+      const input = $('#report input');
+      input.files = transfer.files;
+      input.dispatchEvent(new Event('change'));
+    };
+    $('#demo').click();
+    await waitFor(()=>$('#count').textContent === '1 / 2');
+    check($('#report .actions button').textContent==='Use corrected name','name correction available');
+    $('#report .actions button').click();
+    await waitFor(()=>$('#count').textContent === '2 / 2');
+    check($('#report .name').textContent==='report.md','corrected local filename');
+    $('#read').click();
+    $('#safe').click();
+    check($('#reviewHint').textContent.includes('Practice complete'),'sample cannot imply real submission');
+    $('#edit').click();
+    $('#rules [name="image"]').click();
+    $('#rules .solid').click();
+    await waitFor(()=>$('#count').textContent==='1 / 1');
+    check(!$('#read').checked && !$('#safe').checked,'changing rules clears attestations');
+    check($('#image').hidden && !$('#image .picker').files.length && !$('#image .name').textContent,'report-only mode clears hidden details');
+    let finish;
+    const original = win.File.prototype.arrayBuffer;
+    win.File.prototype.arrayBuffer = function() {
+      if (this.name==='slow.md') return new Promise(resolve=>{finish=resolve;});
+      return original.call(this);
+    };
+    const valid = new win.File(['word '.repeat(220)],'report.md');
+    choose(new win.File(['late'],'slow.md'));
+    check(typeof finish==='function','slow read started');
+    choose(valid);
+    await waitFor(()=>$('#count').textContent==='1 / 1' && $('#report .stats').textContent.includes('220 words'));
+    finish(new TextEncoder().encode('late').buffer);
+    await tick();
+    check($('#report .name').textContent==='report.md' && $('#count').textContent==='1 / 1','late read cannot replace newer result');
+    choose(new win.File(['late'],'slow.md'));
+    $('#reset').click();
+    finish(new TextEncoder().encode('late').buffer);
+    await tick();
+    check($('#count').textContent==='0 / 1' && !$('#report .name').textContent,'reset cancels pending read');
+    check(doc.documentElement.scrollWidth<=doc.documentElement.clientWidth,'no horizontal overflow at phone width');
+    log.textContent += '\nALL PASSED';
+  } catch(error) {
+    log.textContent += '\nFAIL ' + error.message;
+  }
+};
+</script>
+</html>

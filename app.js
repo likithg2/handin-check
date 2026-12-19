@@ -133,7 +133,7 @@ function renderSlot(kind) {
 
 function render() {
   $('notice').hidden = !sample;
-  $('notice').textContent = sample ? 'Sample files · Try the name correction, then inspect the image. Choosing a real file clears the sample.' : '';
+  $('notice').textContent = sample ? 'Practice only · Choosing a real file clears the sample. No originals are changed.' : '';
   $('image').hidden = !policy.image;
   $('readLabel').textContent = policy.image ? 'The report is final and the screenshot is readable.' : 'The report is final.';
   $('list').replaceChildren();
@@ -152,7 +152,9 @@ function render() {
   const all = passed === total;
   $('safe').disabled = $('read').disabled = !all;
   $('reviewHint').textContent = all
-    ? $('read').checked && $('safe').checked ? 'Review complete. Upload the checked copies to your portal.' : 'Open your files and check both items.'
+    ? $('read').checked && $('safe').checked
+      ? (sample ? 'Practice complete. Clear the workspace to check your own files.' : 'Review complete. Download any renamed copy before uploading it to your portal.')
+      : 'Open your files and check both items.'
     : 'Finish the file checks to unlock these steps.';
   $('save').disabled = active().some(k => slots[k].loading);
   $('demo').hidden = sample;
@@ -222,7 +224,10 @@ $('rules').onsubmit = event => {
     policy = next;
     $('settings').close();
     clearReview();
-    if (!policy.image) clearSlot('image');
+    if (!policy.image) {
+      clearSlot('image');
+      renderSlot('image');
+    }
     for (const key of active()) if (slots[key].file) load(key,slots[key].file);
     render();
   } catch (e) { $('error').textContent = e.message; }
