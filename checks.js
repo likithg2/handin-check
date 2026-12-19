@@ -25,11 +25,16 @@ const Checks = (() => {
   }
 
   function counts(text) {
-    const raw = (text.match(/\S+/gu) || []).length;
-    const body = text.replace(/^\s*(?:#{1,6}|[-+*>]|\d+[.)])\s+/gm,'')
-      .replace(/!?\[([^\]]*)\]\([^)]*\)/g,'$1')
+    const count = (s,pattern) => {
+      let total = 0;
+      while (pattern.test(s)) total++;
+      return total;
+    };
+    const raw = count(text,/\S+/gu);
+    const body = text.replace(/^[ \t]*(?:#{1,6}|[-+*>]|\d+[.)])[ \t]+/gm,'')
+      .replace(/!?\[([^\[\]\n]*)\]\([^()\n]*\)/g,'$1')
       .replace(/https?:\/\/\S+/g,'');
-    const words = (body.match(/[\p{L}\p{N}][\p{L}\p{N}\p{M}]*(?:['’.-][\p{L}\p{N}\p{M}]+)*/gu) || []).length;
+    const words = count(body,/[\p{L}\p{N}][\p{L}\p{N}\p{M}]*(?:['’.-][\p{L}\p{N}\p{M}]+)*/gu);
     return { raw, words };
   }
 
@@ -83,9 +88,9 @@ const Checks = (() => {
       Object.assign(result,{words,raw});
       if (words < r.min) fail('Add at least ' + (r.min-words) + ' more words.');
       if (words > r.max) fail('Cut at least ' + (words-r.max) + ' words.');
-      if (raw !== words && (raw > r.max || raw < r.min))
+      if (words >= r.min && words <= r.max && (raw > r.max || raw < r.min))
         result.reminders.push('The space-based count falls outside the range. Check the counting rules.');
-      if (/[^\s@]+@[^\s@]+\.[^\s@]+/.test(text))
+      if (/[^\s@]@[^\s@.]+\.[^\s@]/.test(text))
         result.reminders.push('Possible email address. Check whether it belongs in the report.');
     } else {
       const d = dimensions(file.bytes);

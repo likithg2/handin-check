@@ -22,6 +22,10 @@ test('formatting, links, Unicode and raw tokens',()=>{
   assert.equal(counts("We're on-time. 2.5 cases.").words,4);
 });
 test('whitespace cannot pass',()=>assert.ok(inspect('report',file('report.md','  \n ')).issues.length));
+test('long pasted tokens and unfinished links',()=>{
+  const input = '['.repeat(50000) + 'word'.repeat(50000);
+  assert.equal(inspect('report',file('report.md',input)).words,1);
+});
 test('raw count warning is separate',()=>{
   const r = inspect('report',file('report.md','# ' + 'item '.repeat(250)));
   assert.equal(r.issues.length,0);

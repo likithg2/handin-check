@@ -133,7 +133,7 @@ function renderSlot(kind) {
 
 function render() {
   $('notice').hidden = !sample;
-  $('notice').textContent = sample ? 'Sample files · Practice fixing the report name. Clear the workspace before checking your own files.' : '';
+  $('notice').textContent = sample ? 'Sample files · Try the name correction, then inspect the image. Choosing a real file clears the sample.' : '';
   $('image').hidden = !policy.image;
   $('readLabel').textContent = policy.image ? 'The report is final and the screenshot is readable.' : 'The report is final.';
   $('list').replaceChildren();
@@ -155,7 +155,7 @@ function render() {
     ? $('read').checked && $('safe').checked ? 'Review complete. Upload the checked copies to your portal.' : 'Open your files and check both items.'
     : 'Finish the file checks to unlock these steps.';
   $('save').disabled = active().some(k => slots[k].loading);
-  $('demo').disabled = sample;
+  $('demo').hidden = sample;
 }
 
 for (const kind of Object.keys(names)) {
@@ -172,7 +172,12 @@ for (const kind of Object.keys(names)) {
   const pick = () => { input.value=''; input.click(); };
   drop.setAttribute('aria-label','Choose file for ' + names[kind]);
   drop.onclick = root.querySelector('.replace').onclick = pick;
-  root.querySelector('.remove').onclick = () => { clearSlot(kind); render(); drop.focus(); };
+  root.querySelector('.remove').onclick = () => {
+    clearSlot(kind);
+    if (sample && !slots.report.file && !slots.image.file) reset();
+    else render();
+    drop.focus();
+  };
   const accept = files => {
     if (!files.length) return;
     if (files.length !== 1) return alert('Choose one file for this field.');
@@ -237,7 +242,9 @@ $('save').onclick = () => {
 };
 
 $('demo').onclick = async () => {
-  if ((slots.report.file || slots.image.file) && !confirm('Replace the selected files with a sample? Originals stay on your device.')) return;
+  if ((slots.report.file || slots.image.file || policy !== Checks.defaults) &&
+      !confirm('Load the sample with default rules? This clears the current selection and custom rules. Originals stay on your device.')) return;
+  policy = Checks.defaults;
   reset();
   const version = sampleVersion;
   sample = true;
