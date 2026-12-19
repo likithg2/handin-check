@@ -72,6 +72,9 @@ frame.onload = async () => {
   } catch(error) {
     log.textContent += '\nFAIL ' + error.message;
   }
+  if (location.search === '?ci') {
+    await fetch('/result',{method:'POST',body:log.textContent});
+  }
 };
 </script>
 </html>

@@ -31,11 +31,11 @@ jobs:
       - name: Test the compiled browser workflow
         if: matrix.node == 24
         run: |
-          node scripts/smoke.mjs &
+          node scripts/smoke.mjs --ci &
           server=$!
-          trap 'kill "$server" || true' EXIT
-          url=http://127.0.0.1:4177/test/browser.html
+          url=http://127.0.0.1:4177/test/browser.html?ci
           curl -fsS --retry 5 --retry-connrefused "$url" -o /dev/null
-          google-chrome --headless --disable-gpu --virtual-time-budget=15000 --dump-dom "$url" > "$RUNNER_TEMP/results.html"
-          sed -n '/<pre id="log">/,/<\/pre>/p' "$RUNNER_TEMP/results.html"
-          grep -q 'ALL PASSED</pre>' "$RUNNER_TEMP/results.html"
+          google-chrome --headless --disable-gpu --user-data-dir="$RUNNER_TEMP/profile" "$url" 2>"$RUNNER_TEMP/chrome.log" &
+          browser=$!
+          trap 'kill "$browser" || true' EXIT
+          wait "$server"
